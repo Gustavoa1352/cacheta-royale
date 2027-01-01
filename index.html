@@ -141,6 +141,14 @@ header{padding-bottom:12px;border-bottom:2px solid #ffd25e}header button{padding
 #veil.on{opacity:1;pointer-events:auto}
 .dlg{border-radius:20px;padding:18px;width:min(440px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:var(--ink);background:#fff;outline:0}
 .dlg .main{margin-top:14px}
+.inst{text-align:center}.inst img{border-radius:18px;box-shadow:0 5px 14px #2a020766}.inst h2{margin-top:10px}
+#instP ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+#instP li{display:flex;align-items:center;gap:12px;background:#f7efef;border-radius:12px;padding:10px 12px;line-height:1.3}
+#instP li>b:first-child{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pip);color:#fff;display:grid;place-items:center;font-size:16px}
+#instP li>span{flex:1}#instP small{display:block;color:#6b5a5a;font-size:14px}
+#instP li>svg{flex:none;width:32px;height:32px;fill:none;stroke:#0a6cff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#instP p{text-align:center;color:#6b5a5a;font-size:15px}
+#dInst .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px -18px -18px;padding:10px 18px 18px;position:sticky;bottom:-18px;background:#fff}
 #load{position:fixed;inset:0;z-index:10;background:var(--red);display:grid;place-content:center;justify-items:center;gap:14px;font-size:18px;font-weight:600;transition:opacity .2s}
 #load.off{opacity:0;pointer-events:none}#load svg{width:96px;height:84px;animation:pulse 1s ease-in-out infinite}
 .k{--ko:#4a2504;--kg:#ffc51f;--kd:#e88a0c;--kl:#fff3a3;--kj:#e5203a}
@@ -184,6 +192,7 @@ header{padding-bottom:12px;border-bottom:2px solid #ffd25e}header button{padding
   <div class="opt"><label for="betS">Aposta por jogador</label><span class="money">R$ <input id="betS" inputmode="decimal" autocomplete="off" maxlength="8"></span></div>
   <p id="sMsg" role="alert"></p>
   <button class="main" id="start">Começar partida</button>
+  <button id="instB" style="width:100%;margin-top:10px" hidden>Criar ícone no celular</button>
 </section>
 <section id="game" hidden>
   <header class="row"><div class="logo grow"><svg viewBox="0 0 64 56" aria-hidden="true"><use href="#baralho"/></svg><div><h1>Cacheta <b>Royale</b></h1><span id="qual"></span></div></div><button id="undo">Desfazer</button><button id="menu">Partida</button></header>
@@ -211,6 +220,12 @@ header{padding-bottom:12px;border-bottom:2px solid #ffd25e}header button{padding
   <section id="addBox"><h3><label for="aName" style="margin:0">Novo jogador na mesa</label></h3><div class="row"><input id="aName" maxlength="16" placeholder="Nome" autocomplete="off"><button class="plain" id="aOk">Entrar</button></div><small>Entra com a menor pontuação da mesa.</small></section>
   <section><h3>Sons</h3><div class="duo"><button class="plain" id="snd"></button><button class="plain" id="tst">Testar som</button></div><small id="tMsg" role="status"></small></section>
   <section><h3>Apagar</h3><button class="zero" id="clr2">Zerar tudo</button><small>Apaga pontos, WINs e todo o histórico.</small></section>
+</div>
+<div class="dlg" id="dInst" role="dialog" aria-modal="true" aria-labelledby="instT" tabindex="-1" hidden>
+  <div class="inst"><img src="icone-180.png" alt="" width="76" height="76"><h2 id="instT">Crie o ícone do jogo</h2><p>Abre direto da tela do celular.</p></div>
+  <div id="instP"></div>
+  <button class="main" id="instGo" hidden>Criar ícone agora</button>
+  <div class="duo"><button class="plain" id="instJa">Já tenho o ícone</button><button class="plain" id="instNo">Agora não</button></div>
 </div>
 <div class="dlg" id="dBet" role="dialog" aria-modal="true" aria-label="Aposta" tabindex="-1" hidden>
   <div class="top"><h2>Aposta</h2><button class="plain" data-close>Fechar</button></div>
@@ -841,7 +856,34 @@ document.addEventListener('click',e=>{
 });
 draw();
 // mostra a tela quando a letra dos títulos chegar (no máximo 1,2 s)
-Promise.race([document.fonts?document.fonts.load('800 36px Rokkitt').catch(()=>{}):0,new Promise(ok=>setTimeout(ok,1200))]).then(()=>{pronta();setTimeout(()=>{pronto1=true;if(S.screen==='game')ligaVoz()},600)});
+// ---- ícone na tela de início: no Android um toque instala; no iPhone só a própria pessoa pode criar, então mostramos onde tocar
+const UA=navigator.userAgent,ehIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),ehAnd=/Android/.test(UA);
+const jaApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const INST='cacheta-icone'; // 'ok' = já tem; número = quando fechou
+let convite=null;
+const podeInst=()=>window.top===window.self&&/^https?:$/.test(location.protocol)&&(ehIOS||ehAnd)&&!jaApp();
+function instTela(){
+  const app=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/.test(UA),seta='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5.5v11h13V10H16"/></svg>',mais='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',pts3='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg>';
+  const passos=l=>'<ol>'+l.map(([t,d,i],n)=>`<li><b>${n+1}</b><span>${t}${d?`<small>${d}</small>`:''}</span>${i||''}</li>`).join('')+'</ol>';
+  $('instGo').hidden=!convite;
+  pinta('instP',convite?'':ehIOS?(app?passos([['Abra este link no <strong>Safari</strong>','Aqui dentro deste aplicativo não dá para criar o ícone.']]):
+    passos([['Toque em <strong>Compartilhar</strong>',/CriOS|FxiOS|EdgiOS/.test(UA)?'Fica ao lado do endereço ou no menu do navegador.':'Fica na barra do Safari. Não apareceu? Toque antes em •••.',seta],['Toque em <strong>Adicionar à Tela de Início</strong>','Role a lista para baixo até achar.',mais],['Toque em <strong>Adicionar</strong>','Pronto. Abra o jogo sempre pelo ícone: os placares ficam guardados nele.']])):
+    passos([['Abra o <strong>menu do navegador</strong>','São os três pontinhos no alto da tela.',pts3],['Toque em <strong>Adicionar à tela inicial</strong>','Em alguns celulares aparece como Instalar app.',mais]]));
+}
+function instAbre(){instTela();abre('dInst')}
+function instAuto(){ // oferece sozinho, só antes de começar a partida; quem fechou é lembrado de novo depois de 3 dias
+  $('instB').hidden=!podeInst();if(!podeInst()||S.screen!=='setup'||!$('veil').hidden||/INPUT/.test(document.activeElement.tagName)||[...document.querySelectorAll('#names input')].some(i=>i.value.trim()))return; // não interrompe quem já está preenchendo
+  let v=null;try{v=localStorage.getItem(INST)}catch(e){}
+  if(v!=='ok'&&!(Date.now()-v<2592e5))instAbre();
+}
+const instGrava=v=>{try{localStorage.setItem(INST,v)}catch(e){}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e;if(!$('dInst').hidden)instTela()});
+addEventListener('appinstalled',()=>{instGrava('ok');convite=null;$('instB').hidden=true;if(!$('dInst').hidden)fecha();avisoRapido('Ícone criado na tela do celular.')});
+$('instB').onclick=instAbre;
+$('instNo').onclick=()=>{instGrava(Date.now());fecha()};
+$('instJa').onclick=()=>{instGrava('ok');fecha()};
+$('instGo').onclick=async()=>{const c=convite;if(!c)return;convite=null;try{await c.prompt();const q=await c.userChoice;instGrava(q.outcome==='accepted'?'ok':Date.now())}catch(e){}fecha()};
+Promise.race([document.fonts?document.fonts.load('800 36px Rokkitt').catch(()=>{}):0,new Promise(ok=>setTimeout(ok,1200))]).then(()=>{pronta();setTimeout(()=>{pronto1=true;if(S.screen==='game')ligaVoz();instAuto()},600)});
 }
 </script>
 </body>
