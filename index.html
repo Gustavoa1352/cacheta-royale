@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#8e1220">
 <meta name="description" content="Marcador de pontos para cacheta, de 2 a 10 jogadores.">
 <meta property="og:title" content="Cacheta Royale">
-<meta property="og:description" content="Marcador de pontos para a mesa de cacheta. Abra e jogue.">
+<meta property="og:description" content="Marcador de pontos para a mesa de cacheta. Abra e use.">
 <meta property="og:image" content="https://gustavoa1352.github.io/cacheta-royale/capa.png">
 <meta property="og:url" content="https://gustavoa1352.github.io/cacheta-royale/">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -222,7 +222,7 @@ header{padding-bottom:12px;border-bottom:2px solid #ffd25e}header button{padding
   <section><h3>Apagar</h3><button class="zero" id="clr2">Zerar tudo</button><small>Apaga pontos, WINs e todo o histórico.</small></section>
 </div>
 <div class="dlg" id="dInst" role="dialog" aria-modal="true" aria-labelledby="instT" tabindex="-1" hidden>
-  <div class="inst"><img src="icone-180.png" alt="" width="76" height="76"><h2 id="instT">Crie o ícone do jogo</h2><p>Abre direto da tela do celular.</p></div>
+  <div class="inst"><img src="icone-180.png" alt="" width="76" height="76"><h2 id="instT">Crie o ícone do marcador</h2><p>Abre direto da tela do celular.</p></div>
   <div id="instP"></div>
   <button class="main" id="instGo" hidden>Criar ícone agora</button>
   <div class="duo"><button class="plain" id="instJa">Já tenho o ícone</button><button class="plain" id="instNo">Agora não</button></div>
@@ -867,7 +867,7 @@ function instTela(){
   const passos=l=>'<ol>'+l.map(([t,d,i],n)=>`<li><b>${n+1}</b><span>${t}${d?`<small>${d}</small>`:''}</span>${i||''}</li>`).join('')+'</ol>';
   $('instGo').hidden=!convite;
   pinta('instP',convite?'':ehIOS?(app?passos([['Abra este link no <strong>Safari</strong>','Aqui dentro deste aplicativo não dá para criar o ícone.']]):
-    passos([['Toque em <strong>Compartilhar</strong>',/CriOS|FxiOS|EdgiOS/.test(UA)?'Fica ao lado do endereço ou no menu do navegador.':'Fica na barra do Safari. Não apareceu? Toque antes em •••.',seta],['Toque em <strong>Adicionar à Tela de Início</strong>','Role a lista para baixo até achar.',mais],['Toque em <strong>Adicionar</strong>','Pronto. Abra o jogo sempre pelo ícone: os placares ficam guardados nele.']])):
+    passos([['Toque em <strong>Compartilhar</strong>',/CriOS|FxiOS|EdgiOS/.test(UA)?'Fica ao lado do endereço ou no menu do navegador.':'Fica na barra do Safari. Não apareceu? Toque antes em •••.',seta],['Toque em <strong>Adicionar à Tela de Início</strong>','Role a lista para baixo até achar.',mais],['Toque em <strong>Adicionar</strong>','Pronto. Abra o marcador sempre pelo ícone: os placares ficam guardados nele.']])):
     passos([['Abra o <strong>menu do navegador</strong>','São os três pontinhos no alto da tela.',pts3],['Toque em <strong>Adicionar à tela inicial</strong>','Em alguns celulares aparece como Instalar app.',mais]]));
 }
 function instAbre(){instTela();abre('dInst')}
