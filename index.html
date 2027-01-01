@@ -54,7 +54,9 @@ header{padding-bottom:12px;border-bottom:2px solid #ffd25e}header button{padding
 @media(max-width:350px){header .logo{gap:5px}header .logo svg{width:40px;height:35px}header h1{font-size:23px}header .logo span{font-size:12px}header button{padding:6px 8px;font-size:14px}}
 #bet{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;min-height:44px;font-size:15px;text-align:left}#bet b{color:#ffd25e;white-space:nowrap}
 #champB{margin:8px 0 0;font-size:18px;font-weight:600}
-.money{display:flex;align-items:center;gap:8px}.money input{width:110px;text-align:right;font-weight:700}
+.quem p{font-size:16px}
+.money{display:flex;align-items:center;gap:8px}.quem{display:flex;align-items:center;gap:8px}.quem p{flex:1;margin:0}#limpa{flex:none;width:44px;min-height:44px;padding:10px;background:none;color:#ffdfa0}#limpa svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#betI{text-align:center;font-weight:700}
+.money input{width:110px;text-align:center;font-weight:700}
 #arq h3>span{flex:1;overflow-wrap:anywhere}#arq h3 button{flex:none;font-size:15px;background:#ffd25e;color:var(--ink)}
 .cash{margin:-4px 0 10px;font-size:15px;color:#ffdfa0}
 #tTxt{width:100%;height:190px;margin-top:12px;font:15px/1.4 inherit;font-family:inherit;border:1px solid #b9a9a9;border-radius:12px;padding:10px;color:var(--ink);background:#fff;resize:none}
@@ -185,9 +187,9 @@ header{padding-bottom:12px;border-bottom:2px solid #ffd25e}header button{padding
 <main>
 <section id="setup" hidden>
   <div class="logo big"><svg viewBox="0 0 64 56" aria-hidden="true"><use href="#baralho"/></svg><h1>Cacheta <b>Royale</b></h1></div>
-  <p>Quem está na mesa? De 2 a 10 jogadores.</p>
+  <div class="quem"><p>Quem vai jogar? De 2 a 10 pessoas.</p><button id="limpa" aria-label="Limpar os nomes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 13 11M10.2 9.2l4.6 4.6M9.5 9.5c-1.6 2-4 3-6.500 3.200 1 3.600 4.200 7 8.300 8.300.2-2.500 1.200-4.900 3.200-6.500M7 16.500l2.300-2M9.500 19l1.700-2.300"/></svg></button></div>
   <div id="names"></div>
-  <div class="row" id="nomeB"><button id="addName" class="grow">Adicionar jogador</button><button id="limpa">Limpar nomes</button></div>
+  <button id="addName" style="width:100%">Adicionar jogador</button>
   <div style="margin-top:16px" id="opts"></div>
   <div class="opt"><label for="betS">Aposta por jogador</label><span class="money">R$ <input id="betS" inputmode="decimal" autocomplete="off" maxlength="8"></span></div>
   <p id="sMsg" role="alert"></p>
@@ -237,6 +239,11 @@ header{padding-bottom:12px;border-bottom:2px solid #ffd25e}header button{padding
   <div class="top"><h2>Resumo da partida</h2><button class="plain" data-close>Fechar</button></div>
   <p id="tWhy"></p><textarea id="tTxt" readonly aria-label="Resumo da partida"></textarea>
   <button class="main" id="tCopy">Copiar resumo</button>
+</div>
+<div class="dlg" id="dLimpa" role="dialog" aria-modal="true" aria-label="Limpar os nomes" tabindex="-1" hidden><h2>Limpar os nomes?</h2>
+  <p>Apaga todos os nomes desta lista. O histórico e as vitórias continuam.</p>
+  <button class="main" id="limpaOk">Limpar nomes</button>
+  <button class="plain" data-close>Cancelar</button>
 </div>
 <div class="dlg" id="dClr" role="dialog" aria-modal="true" tabindex="-1" hidden><h2>Zerar tudo?</h2>
   <p>Apaga os pontos, os WINs e o histórico de todas as partidas. Não dá para desfazer.</p>
@@ -580,7 +587,7 @@ function fogos(){ // troféu com o nome e poucos fogos atrás; fica até tocar
   fl.dona=null;me.id=requestAnimationFrame(fr);
 }
 // ---- falar o placar: voz brasileira gravada em pedaços (pasta voz), emendados na hora
-let antes=null,fala=null,VZ=null,mesaVoz='';const baixados={};
+let fala=null,VZ=null,mesaVoz='';const baixados={};
 const pega=n=>baixados[n]=baixados[n]||fetch('voz/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete baixados[n];return null});
 const gaveta=k=>{let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))%65521;return h%128}; // em que arquivo está a gravação
 const palavras=n=>n.split(/\s+/).map(chave).filter(Boolean);
@@ -811,7 +818,8 @@ document.addEventListener('click',e=>{
     $(b.id).focus({preventScroll:true});return}
   if(d.e!==undefined){cur=+d.e;const p=S.ps[cur];$('eT').textContent=p.n;winNum();$('eName').value=p.n;return abre('dEdit')}
   switch(b.id){
-    case'limpa':if(antes){S.names=antes;antes=null}else{antes=[...S.names];S.names=S.names.map(()=>'')}$('sMsg').textContent='';draw();break;
+    case'limpa':abre('dLimpa');break;
+    case'limpaOk':S.names=S.names.map(()=>'');$('sMsg').textContent='';fecha();draw();break;
     case'addName':if(S.names.length<MAX){S.names.push('');draw();$('n'+(S.names.length-1)).focus()}break;
     case'start':{
       const ruim=S.names.map((n,i)=>nomeRuim(n,S.names.slice(0,i))),i=ruim.findIndex(x=>x);
@@ -878,7 +886,7 @@ function instTela(){
       ['Toque em <strong>Adicionar à Tela de Início</strong>','Role a lista para baixo até achar.',mais],['Toque em <strong>Adicionar</strong>','Depois abra sempre pelo ícone: os placares ficam guardados nele.']])):
     passos([['Abra o <strong>menu do navegador</strong>','São os três pontinhos no alto da tela.',pts3],['Toque em <strong>Adicionar à tela inicial</strong>','Em alguns celulares aparece como Instalar app.',mais]]));
 }
-function limpaTxt(){const tem=S.names.some(n=>n.trim());if(tem)antes=null;$('limpa').hidden=!tem&&!antes;$('limpa').textContent=tem?'Limpar nomes':'Desfazer'}
+function limpaTxt(){$('limpa').style.visibility=S.names.some(n=>n.trim())?'':'hidden'}
 function instAbre(){instTela();abre('dInst')}
 function instAuto(){ // oferece sozinho, só antes de começar a partida; quem fechou é lembrado de novo depois de 3 dias
   $('instB').hidden=!podeInst();if(!podeInst()||S.screen!=='setup'||!$('veil').hidden||digitou||/INPUT/.test(document.activeElement.tagName))return; // não interrompe quem já está preenchendo
